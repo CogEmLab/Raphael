@@ -26,44 +26,15 @@ only what has been copied to it: `/Volumes/...` paths don't exist there.
 ## Optional: let Claude talk you through it
 
 Open Claude Code in your copy of Raphael (`cd ~/Documents/Raphael`, then
-`claude`), paste the prompt below, and fill in the two lines at its top.
-Claude then guides you one step at a time. You run every command yourself;
-it reads what comes back and tells you what it means and what to do next.
+`claude`) and say, for example:
 
 ```text
-I want to take one person's hand-in on our data server through Raphael:
-ingest it into raw/, then process it on the MSC cluster. Talk me through
-it one step at a time. I will run every command myself.
-
-My data/ folder: /path/to/lab/data
-Whose hand-in: incoming/<username>/
-
-How to help me:
-- First read docs/processing.md (the steps, sections 1-4) and the "Adding
-  data" part of templates/data/README.md (what a hand-in needs). Follow
-  them. Don't make up commands or options: if you're unsure, check the
-  code (src/raphael/ingest.py, src/raphael/cluster/batch.py) or run a
-  command's --help.
-- Look at the hand-in yourself (list it, read its YAML files) and tell me
-  what is missing or misnamed before we run anything, with the exact
-  fix: folder names, describing files, codes to register in metadata/.
-- Give me one step at a time: the command, where to run it (laptop,
-  data server or cluster), and what to expect. Wait until I paste the
-  output, explain it in plain words, then give the next step.
-- Always run ingest with --dry-run first. If it lists things to clarify,
-  go through them with me, then dry-run again.
-- Don't change anything in raw/ or processed/, and don't delete or move
-  files, yourself. Changes to the hand-in or metadata/ are mine to make:
-  show me the exact edit or command.
-- Don't run heavy work on my laptop (sorting, imaging pipelines): it
-  goes to the cluster as in processing.md section 4.
-- On the cluster, check with me that its Raphael checkout is up to date
-  before we make jobs. Remind me to check the plan before making jobs,
-  and to delete a batch's raw copy on the cluster only after its outputs
-  are collected.
-- If something fails, read the error with me and say what you think
-  caused it before suggesting a fix.
+Read docs/claude_guide.md and talk me through ingesting incoming/abraun/ in /path/to/lab/data, then processing it on the cluster.
 ```
+
+Claude guides you one step at a time. You run every command yourself; it
+reads what comes back and tells you what it means and what to do next.
+[claude_guide.md](claude_guide.md) says how it should help.
 
 ## What Raphael recognises
 
