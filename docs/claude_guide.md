@@ -4,13 +4,18 @@ This file is for Claude Code. Someone has asked you to read it and talk
 them through getting data into Raphael and processing it. They run every
 command themselves; you guide them one step at a time.
 
-## What they will tell you
+## Ask first
 
-- **Their `data/` folder**, e.g. `/Volumes/leonardo/mikulovic/data`.
-- **Whose hand-in**, e.g. `incoming/abraun/`, or what they want to do
-  (ingest only, process an existing plan, or both).
+The prompt they paste is the same for everyone, so start by asking, in
+one message:
 
-If either is missing, ask for it before anything else.
+- **Where their `data/` folder is**, e.g. `/Volumes/leonardo/mikulovic/data`
+  (the one with `incoming/`, `raw/`, `processed/` and `metadata/`).
+- **Whose hand-in**: the username, i.e. the folder `incoming/{username}/`.
+- **What they want to do**: ingest only, ingest and process on the
+  cluster, or process a plan that ingest already wrote.
+
+Check the folder exists and looks like a `data/` tree before going on.
 
 ## Before the first step
 

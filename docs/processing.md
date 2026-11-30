@@ -26,13 +26,14 @@ only what has been copied to it: `/Volumes/...` paths don't exist there.
 ## Optional: let Claude talk you through it
 
 Open Claude Code in your copy of Raphael (`cd ~/Documents/Raphael`, then
-`claude`) and say, for example:
+`claude`) and paste, as it is:
 
 ```text
-Read docs/claude_guide.md and talk me through ingesting incoming/abraun/ in /path/to/lab/data, then processing it on the cluster.
+Read docs/claude_guide.md and talk me through ingesting a hand-in from incoming/{username}/ and processing it on the cluster.
 ```
 
-Claude guides you one step at a time. You run every command yourself; it
+Claude first asks where your `data/` folder is and whose hand-in it is,
+then guides you one step at a time. You run every command yourself; it
 reads what comes back and tells you what it means and what to do next.
 [claude_guide.md](claude_guide.md) says how it should help.
 
