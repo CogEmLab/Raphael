@@ -107,10 +107,11 @@ sub-M10432_day-04_ses-OF1_2026-03-14_10-05-12
      └─────────────────────── the mouse's lab-wide ID
 ```
 
-- **Day:** the mouse's recording days in date order. If the mouse already
-  has days 1–3 and today is a new date for it, today is `day-04`. Every
-  recorded date counts, whatever the project or task; two sessions on the
-  same date share the day.
+- **Day:** your day of the experiment for this mouse, two digits
+  (`day-04`, `day-24`). The number is yours; it only has to agree with the
+  mouse's other days: two sessions on the same date share the day, a day
+  number is used on one date only, and numbers rise with the date. Ingest
+  checks this against the mouse's days already in `raw/`.
 - **Run:** the first open field of the day is `ses-OF1`, a second one
   `ses-OF2`.
 - **Start:** the time the recording started, as the rig writes it
@@ -206,7 +207,8 @@ be. Describing files can be corrected by handing in a new version.
 - [ ] The cohort, subject and procedures files are there, named for their
       cohort and mouse.
 - [ ] Each session folder is named `sub-M…_day-…_ses-…_{date}_{time}`.
-- [ ] The day number is right (the next new date for this mouse), and runs
+- [ ] The day number fits the mouse's other days (same date, same day;
+      later dates, higher numbers), and runs
       of a task that day are numbered `OF1`, `OF2`.
 - [ ] Nothing the rig wrote has been renamed or changed.
 - [ ] You still have your own copy.

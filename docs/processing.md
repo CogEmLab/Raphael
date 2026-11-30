@@ -23,6 +23,48 @@ run where `data/` is mounted (the laptop, or wherever Leonardo is mounted).
 Steps marked *(cluster)* run in an SSH session on the cluster, which sees
 only what has been copied to it: `/Volumes/...` paths don't exist there.
 
+## Optional: let Claude talk you through it
+
+Open Claude Code in your copy of Raphael (`cd ~/Documents/Raphael`, then
+`claude`), paste the prompt below, and fill in the two lines at its top.
+Claude then guides you one step at a time. You run every command yourself;
+it reads what comes back and tells you what it means and what to do next.
+
+```text
+I want to take one person's hand-in on our data server through Raphael:
+ingest it into raw/, then process it on the MSC cluster. Talk me through
+it one step at a time. I will run every command myself.
+
+My data/ folder: /path/to/lab/data
+Whose hand-in: incoming/<username>/
+
+How to help me:
+- First read docs/processing.md (the steps, sections 1-4) and the "Adding
+  data" part of templates/data/README.md (what a hand-in needs). Follow
+  them. Don't make up commands or options: if you're unsure, check the
+  code (src/raphael/ingest.py, src/raphael/cluster/batch.py) or run a
+  command's --help.
+- Look at the hand-in yourself (list it, read its YAML files) and tell me
+  what is missing or misnamed before we run anything, with the exact
+  fix: folder names, describing files, codes to register in metadata/.
+- Give me one step at a time: the command, where to run it (laptop,
+  data server or cluster), and what to expect. Wait until I paste the
+  output, explain it in plain words, then give the next step.
+- Always run ingest with --dry-run first. If it lists things to clarify,
+  go through them with me, then dry-run again.
+- Don't change anything in raw/ or processed/, and don't delete or move
+  files, yourself. Changes to the hand-in or metadata/ are mine to make:
+  show me the exact edit or command.
+- Don't run heavy work on my laptop (sorting, imaging pipelines): it
+  goes to the cluster as in processing.md section 4.
+- On the cluster, check with me that its Raphael checkout is up to date
+  before we make jobs. Remind me to check the plan before making jobs,
+  and to delete a batch's raw copy on the cluster only after its outputs
+  are collected.
+- If something fails, read the error with me and say what you think
+  caused it before suggesting a fix.
+```
+
 ## What Raphael recognises
 
 | on disk | modality | default pipeline (job stages) | details |
@@ -83,7 +125,7 @@ incoming/abraun/                                        the folder name is the p
 | `{cohort}_cohort.yaml` | YAML from `metadata/templates/cohort.yaml`; `cohort:` the same as the file name; a new cohort is named `YYYY-MM_label` (the month it started) | every time |
 | `sub-M{mouse}_subject.yaml` | from `metadata/templates/subject.yaml`; required: `mouse` (the same as the file name), `cohort`, `sex` (`M`, `F`, `U` or `O`), `date_of_birth` (`YYYY-MM-DD`), `species` | every time; a mouse's cohort, sex and birth date can't change once in `raw/` |
 | `sub-M{mouse}_procedures.yaml` | a YAML list from `metadata/templates/procedures.yaml`, one entry per surgery; just `[]` before the first | every time |
-| the session folder | `sub-M{mouse}_day-{dd}_ses-{CODE}{run}_{YYYY-MM-DD}_{HH-MM-SS}`: `day` the mouse's recording dates in order, two digits (a new date after day-03 is `day-04`); `run` 1, 2, … for the same task that day; the date and time the recording started | the time against the recording's own start (within 5 min); the day against the mouse's days in `raw/` and earlier in the hand-in; not already in `raw/` |
+| the session folder | `sub-M{mouse}_day-{dd}_ses-{CODE}{run}_{YYYY-MM-DD}_{HH-MM-SS}`: `day` your day of the experiment for this mouse, two digits (`day-04`, `day-24`), agreeing with its other days (same date, same day; later dates, higher numbers); `run` 1, 2, … for the same task that day; the date and time the recording started | the time against the recording's own start (within 5 min); the day against the mouse's days in `raw/` and earlier in the hand-in; not already in `raw/` |
 | what's in it | what the rig wrote, not renamed: any of the recordings in [What Raphael recognises](#what-raphael-recognises), video and behaviour files. Several recordings of one kind (two fibres, two probes) each carry their procedure `label` in their name, e.g. `fibre_dHPC.doric` | each recording readable; a folder that isn't a recording is a problem |
 | `…_session.yaml` | optional, from `metadata/templates/session.yaml`: notes, weight, rig. Blank fields are filled in (start and task from the folder name, experimenter from the person, project from the cohort file) | if present: its task and start agree with the folder name |
 

@@ -200,17 +200,36 @@ def mouse_history(raw_root, mouse):
     return cohorts, days, sessions
 
 
-def expected_day(days, date):
-    """The day number a session on `date` (YYYY-MM-DD) should have, given
-    the mouse's {day: date}, or (None, reason)."""
-    for day, d in days.items():
-        if d == date:
-            return day, ''
-    known = [d for d in days.values() if d]
-    if known and date < max(known):
-        return None, (f'{date} is before the mouse’s latest recording day ({max(known)}): '
-                      'its days would need renumbering')
-    return (max(days) + 1 if days else 1), ''
+def check_day(days, day, date):
+    """Whether day number `day` on `date` (YYYY-MM-DD) fits the mouse's other
+    days ({day: date}, from raw/ and earlier in the hand-in). The number is
+    the experimenter's; it only has to agree with the others: one date is
+    one day, a number is used on one date only, and numbers rise with the
+    date. Returns None, or (problem, fix)."""
+    for d, when in days.items():
+        if when == date and d != day:
+            return (f'the mouse already has {day_label(d)} on {date}', ('day', d))
+    if days.get(day) and days[day] != date:
+        problem = f'{day_label(day)} is already {days[day]}'
+    else:
+        problem = None
+    dated = {d: w for d, w in days.items() if w}
+    earlier = [d for d, w in dated.items() if w < date]
+    later = [d for d, w in dated.items() if w > date]
+    lo, hi = max(earlier, default=0), min(later, default=None)
+    if problem is None and day <= lo:
+        problem = f'{day_label(day)} comes before {day_label(lo)} ({dated[lo]})'
+    elif problem is None and hi is not None and day >= hi:
+        problem = f'{day_label(day)} comes after {day_label(hi)} ({dated[hi]})'
+    if problem is None:
+        return None
+    if hi is None or lo + 1 < hi:
+        parts = ([f'after {day_label(lo)}'] if lo else []) + (
+            [f'before {day_label(hi)}'] if hi is not None else [])
+        between = ' and '.join(parts)
+        return problem, ('between', lo + 1, between)
+    return problem, ('none', (f'there is no day number between {day_label(lo)} and '
+                              f'{day_label(hi)}: ask the data manager'))
 
 
 # ---------------------------------------------------------- the recordings
@@ -450,22 +469,29 @@ def plan_session(folder, handin, root, lists, report, pending):
     rest = folder.name.split('_', 3)[3]                   # the date and time
     rename = lambda d, k=kind: f'rename the folder sub-M{mouse}_{day_label(d)}_ses-{k}_{rest}'
 
-    # The day: worked out from the mouse's days in raw/ and those before it
-    # in this hand-in. Recorded even when this session has problems, so the
-    # sessions after it are numbered against it.
+    # The day: the experimenter's number, checked against the mouse's days
+    # in raw/ and those before it in this hand-in (one date, one day;
+    # numbers rising with the date). A day that fits is recorded, so the
+    # sessions after it are checked against it.
     cohorts_before, days, history = mouse_history(root / 'raw', mouse)
     known = {**days, **pending.get(mouse, {})}
-    want, why = expected_day(known, m['date'])
-    if want is None:
-        problem(why, 'ask the data manager')
-    else:
-        pending.setdefault(mouse, {})[want] = m['date']
-    if want is not None and want != day:
-        problem(f'mouse {mouse} on {m["date"]} is its {day_label(want)}, not {day_label(day)}'
-                + (f' ({day_label(day)} is {known[day]})' if known.get(day) else ''),
-                rename(want))
-    elif m['day'] != day_label(day).removeprefix('day-'):
+    want = day
+    if m['day'] != day_label(day).removeprefix('day-'):
         problem(f'day-{m["day"]} is written with two digits: {day_label(day)}', rename(day))
+    clash = check_day(known, day, m['date'])
+    if clash is None:
+        pending.setdefault(mouse, {})[day] = m['date']
+    else:
+        what, fix = clash
+        if fix[0] == 'day':
+            want = fix[1]
+            fix_text = rename(want)
+        elif fix[0] == 'between':
+            fix_text = f'use a day number {fix[2]}, e.g. ' + rename(fix[1])
+        else:
+            fix_text = fix[1]
+        problem(f'{day_label(day)} on {m["date"]} doesn’t fit mouse {mouse}’s days: {what}',
+                fix_text)
     code = SESSION_TYPE.match(kind)
     if not code:
         problem(f'ses-{kind} has no run number',

@@ -39,8 +39,9 @@ ingest works out where everything goes, checks the name against the
 recording's own start time and the mouse's earlier days,
 and renames the recordings. If something doesn't match, it tells you.
 
-- **Day** (`day-02`): the mouse's recording days in date order. M1 already
-  has day 1, so a session on a new date is day 2. Two sessions on the same
+- **Day** (`day-02`): your day of the experiment for this mouse, two
+  digits. It has to agree with the mouse's other days: M1 already has
+  day 1, so a later date needs a higher number. Two sessions on the same
   date share the day.
 - **Run** (`ses-OF1`): the first open field of that day is `OF1`, a second
   one `OF2`. Task codes (`OF`, `HAB`) must be in `metadata/sessions.yaml`.

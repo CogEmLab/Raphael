@@ -141,8 +141,8 @@ def test_problems_are_reported_and_nothing_is_filed(root):
     session(user, datetime(2026, 3, 14, 10, 5, 12))
     ingest.ingest(root, now=NOW)                              # day 1 is 2026-03-14
     describing(user)
-    session(user, datetime(2026, 3, 16, 10, 0, 0), day=3)     # should be day-02
-    session(user, datetime(2026, 3, 17, 10, 0, 0), day=3, kind='XX1')   # unregistered code
+    session(user, datetime(2026, 3, 16, 10, 0, 0), day=3)     # fine: after day-01
+    session(user, datetime(2026, 3, 17, 10, 0, 0), day=3, kind='XX1')   # day-03 again; XX
     late = session(user, datetime(2026, 3, 18, 12, 0, 0), day=4, ephys=False)
     openephys(late / 'rec', datetime(2026, 3, 18, 10, 5, 0))  # started 2 h before the name
     (user / 'sub-M10432_procedures.yaml').unlink()
@@ -150,7 +150,7 @@ def test_problems_are_reported_and_nothing_is_filed(root):
     [report] = ingest.ingest(root, now=NOW)
     assert report.filed == []
     text = ' '.join(f'{i} {p} {f}' for i, p, f in report.problems)
-    assert 'is its day-02, not day-03' in text and 'rename the folder sub-M10432_day-02' in text
+    assert 'day-03 on 2026-03-17 doesn’t fit mouse 10432’s days: day-03 is already 2026-03-16' in text
     assert 'session code XX is not in metadata/sessions.yaml' in text
     assert 'started at 2026-03-18 10:05:00, the folder name says 2026-03-18 12:00:00' in text
     assert 'no sub-M10432_procedures.yaml in the hand-in' in text
@@ -318,13 +318,14 @@ def test_the_command_stops_and_says_what_to_clarify(root, capsys, monkeypatch):
     from raphael.scripts import data
     user = root / 'incoming' / 'jsmith'
     describing(user)
-    session(user, datetime(2026, 3, 14, 10, 5, 12), day=2)      # wrong: the first day is 1
+    s = session(user, datetime(2026, 3, 14, 10, 5, 12), day=2)
+    s.rename(user / s.name.replace('day-02', 'day-2'))           # wrong: two digits
     monkeypatch.setattr(sys, 'argv', ['raphael-data', 'ingest', str(root), '--user', 'jsmith'])
     with pytest.raises(SystemExit) as stop:
         data.main()
     assert stop.value.code == 1
     out = capsys.readouterr().out
-    assert 'Nothing was added' in out and 'is its day-01, not day-02' in out
+    assert 'Nothing was added' in out and 'day-2 is written with two digits: day-02' in out
     assert (user / 'PROBLEMS.md').exists() and not any(Path(root / 'raw').iterdir())
 
 
@@ -403,7 +404,6 @@ def test_a_messy_hand_in_is_reported_whole_and_once(root):
     assert text.count('says cohort dHPC') == 1
     assert 'day-1 is written with two digits: day-01' in text
     assert 'rename the folder sub-M10432_day-01_ses-OF1_2026-03-14_10-05-12' in text
-    assert 'is its day-02, not day-03' in text            # counted after the day-1 session
     assert 'no project' not in text                       # explained by the cohort file
     assert report.filed == []
 
@@ -501,3 +501,27 @@ def test_a_task_with_a_dlc_model_gets_a_gpu_job_per_video(root, tmp_path):
     rows = {r['session']: r for r in dataserver.catalogue(root)}
     assert rows['OF1']['status'] == 'to do'               # kilosort4, lfp and DeepLabCut
     assert rows['HAB1']['status'] == 'n/a'                # video, but HAB has no model
+
+
+def test_the_day_number_is_the_experimenters_but_must_fit(root):
+    """Any two-digit day number is taken (day-24 for a mouse's first session
+    here); it only has to agree with the mouse's other days."""
+    user = root / 'incoming' / 'jsmith'
+    describing(user)
+    session(user, datetime(2026, 3, 14, 10, 5, 12), day=24)
+    session(user, datetime(2026, 3, 14, 14, 0, 0), day=24, kind='OF2')
+    [report] = ingest.ingest(root, now=NOW)
+    assert report.problems == [] and report.filed == [
+        f'raw/{COHORT}/sub-M10432/day-24/ses-OF1', f'raw/{COHORT}/sub-M10432/day-24/ses-OF2']
+
+    describing(user)
+    session(user, datetime(2026, 3, 14, 18, 0, 0), day=25, kind='VR1')   # day-24's date
+    session(user, datetime(2026, 3, 12, 10, 0, 0), day=30)               # before day-24
+    session(user, datetime(2026, 3, 20, 10, 0, 0), day=24, kind='OF3')   # day-24 is taken
+    [report] = ingest.ingest(root, now=NOW)
+    text = report.text()
+    assert 'the mouse already has day-24 on 2026-03-14' in text
+    assert 'rename the folder sub-M10432_day-24_ses-VR1_2026-03-14_18-00-00' in text
+    assert 'day-30 comes after day-24 (2026-03-14)' in text
+    assert 'day-24 is already 2026-03-14' in text and 'use a day number after day-24' in text
+    assert report.filed == []
