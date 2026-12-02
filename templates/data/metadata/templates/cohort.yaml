@@ -1,0 +1,10 @@
+# {cohort}_cohort.yaml: one per cohort, written when the cohort starts, and
+# handed in with every session (in raw/ it is raw/{cohort}/cohort.yaml).
+# Cohorts are named YYYY-MM_{label}: the month it started and a short label.
+
+cohort:                 # the folder name, e.g. 2026-03_dHPC-place
+project:                # project code (metadata/projects.yaml); sessions may name others
+owner:                  # username (metadata/people.yaml)
+start_date:             # YYYY-MM-DD
+animal_licence:         # licence number if not the project's (NWBFile.protocol)
+description:            # what this cohort is for, in a sentence or two

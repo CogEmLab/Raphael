@@ -75,10 +75,11 @@ def main():
     p.add_argument('root', type=Path, help='the raw data root (the data root of the jobs)')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--sessions', type=Path, default=None,
-                   help='mouse, day, session_type (and session_start, fs) per input path, '
-                        'for recordings outside the raw layout')
+                   help='for recordings outside the raw layout: mouse, day, session_type '
+                        '(and session_start, fs) per input path')
     p.add_argument('--subjects', type=Path, default=None,
-                   help='mouse, sex, date_of_birth, strain')
+                   help='for mice without a subject file: mouse, sex, date_of_birth, strain, '
+                        'genotype, species')
     p.add_argument('--batch-size', type=int, default=12,
                    help='most recordings (an ephys day counts as one) per batch')
     p.add_argument('--batch-gb', type=float, default=400,
@@ -251,15 +252,26 @@ def _collect(args):
         print(' '.join(command))
         if args.dry_run:
             continue
-        if len(command) < 4:                    # local jobs folder, no outputs/M* to copy
-            missing.append(job_id)
-            continue
         dest.mkdir(parents=True, exist_ok=True)
-        if subprocess.run(command, check=False).returncode != 0:
+        done = subprocess.run(command, check=False, capture_output=True, text=True)
+        copied = [line for line in done.stdout.splitlines() if line and not line.endswith('/')]
+        if done.stderr.strip():
+            print(done.stderr.strip(), file=sys.stderr)
+        if done.returncode != 0 or not copied:
             missing.append(job_id)
+        else:
+            print(f'  {len(copied)} files')
+    if not args.dry_run:                       # the data server's catalogue, if there is one
+        from raphael import dataserver
+
+        root = dataserver.data_root(args.processed)
+        if root is not None:
+            rows = dataserver.catalogue(root)
+            print(f'catalogue: {len(rows)} sessions -> {root / "metadata" / dataserver.CATALOGUE}')
     if missing:
-        print(f'no outputs copied for {len(missing)} jobs (not finished, or failed: '
-              f'raphael-jobs status on the cluster): {" ".join(missing)}', file=sys.stderr)
+        print(f'nothing new copied for {len(missing)} jobs: already copied, or not '
+              f'finished, or failed (raphael-jobs status on the cluster): {" ".join(missing)}',
+              file=sys.stderr)
         sys.exit(1)
 
 
@@ -273,14 +285,8 @@ def _plan(args):
     _exists(args.sessions, 'the session table')
     _exists(args.subjects, 'the subject table')
     found = raw.scan(args.root)
-    sessions, subjects = batch.metadata_tables(args.root)      # the raw layout's metadata/
-    for name, table in (('sessions', sessions), ('subjects', subjects)):
-        if table is not None and getattr(args, name) is None:
-            print(f'using {args.root.resolve().parent / "metadata" / (name + ".csv")}')
-    if args.sessions:
-        sessions = pd.read_csv(args.sessions, dtype={'mouse': str})
-    if args.subjects:
-        subjects = pd.read_csv(args.subjects, dtype={'mouse': str})
+    sessions = pd.read_csv(args.sessions, dtype={'mouse': str}) if args.sessions else None
+    subjects = pd.read_csv(args.subjects, dtype={'mouse': str}) if args.subjects else None
     table, skipped = batch.plan(found, args.root, sessions, subjects, args.batch_size,
                                 args.batch_gb, args.stages, args.configs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -328,6 +334,8 @@ def _make(args):
         print('NOT MADE: the inputs are not recordings Raphael recognises; '
               'name the stage with --stage (see raphael-jobs detect)', file=sys.stderr)
         sys.exit(1)
+    if args.gpu_type:                       # naming a GPU asks for one (e.g. Kilosort,
+        resources['gpu'] = True             # a CPU stage by default, on an a16)
     if args.cpu:
         resources['gpu'] = False
     for key in ('cpus', 'mem_gb', 'hours', 'gpu_type'):

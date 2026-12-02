@@ -1,0 +1,20 @@
+# metadata/rigs/{rig}.yaml: one per rig. Devices and wiring, for syncing and for
+# the NWB device descriptions.
+
+rig:                    # the name used in session files, e.g. ephys-rig-1
+room:
+owner:                  # username
+acquisition:            # e.g. Open Ephys GUI 0.6.7 + Neuropixels PXI; Doric FP; Inscopix nVista3
+cameras:                # one entry each: label (as in video-{label}), model, fps, position
+  - {label: top, model: , fps: , position: }
+photometry:             # system, LEDs (nm), detectors
+microscope:             # model, objective, excitation_nm, emission_nm
+light_sources:          # lasers/LEDs for optogenetics: label (as in the
+                        # session's manipulation), model, wavelength_nm
+  - {label: , model: , wavelength_nm: }
+ttl:                    # which device sends pulses on which line, rate, width.
+                        # `kind` says what the line carries: sync (pulses used
+                        # to align clocks) or stimulation (opto, which is not a
+                        # clock and is not checked as one).
+  - {line: 1, from: , to: , pulses: , kind: sync}
+notes:
