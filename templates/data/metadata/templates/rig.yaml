@@ -9,6 +9,12 @@ cameras:                # one entry each: label (as in video-{label}), model, fp
   - {label: top, model: , fps: , position: }
 photometry:             # system, LEDs (nm), detectors
 microscope:             # model, objective, excitation_nm, emission_nm
-ttl:                    # which device sends pulses on which line, rate, width
-  - {line: 1, from: , to: , pulses: }
+light_sources:          # lasers/LEDs for optogenetics: label (as in the
+                        # session's manipulation), model, wavelength_nm
+  - {label: , model: , wavelength_nm: }
+ttl:                    # which device sends pulses on which line, rate, width.
+                        # `kind` says what the line carries: sync (pulses used
+                        # to align clocks) or stimulation (opto, which is not a
+                        # clock and is not checked as one).
+  - {line: 1, from: , to: , pulses: , kind: sync}
 notes:

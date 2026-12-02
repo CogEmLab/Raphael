@@ -4,6 +4,7 @@
 # it is, project from the cohort file. The session in raw/ always gets one.
 #   NWBFile: session_start_time, session_description, experimenter,
 #            pharmacology, stimulus_notes, data_collection, notes
+#   NWB OptogeneticSeries / OptogeneticStimulusSite (from manipulation)
 #   NWB Subject.weight
 #   BIDS sub-*_sessions.tsv (listed in metadata/catalogue.csv)
 
@@ -19,8 +20,33 @@ recordings:             # one line per recording in the folder: suffix: what it 
                         # e.g.  ephys: probeA, 384 channels, bank 0
                         #       photometry-dHPC: 465 nm GCaMP, 405 nm isosbestic
                         #       video-top: Basler top camera, 30 fps
-pharmacology:           # drugs given before or during the session, dose, time
-stimulus_notes:         # stimuli beyond the task's usual ones
+condition:              # which arm of the design this session is, e.g. CNO,
+                        # vehicle, no-stim. Must be one of the project's
+                        # `conditions` (metadata/projects.yaml). Leave blank
+                        # for projects that have no arms.
+manipulation: []        # what was done to the animal, one entry each; [] if
+                        # nothing. `label` joins to the procedure that made it
+                        # possible (target, actuator come from there).
+                        #
+                        # - type: chemogenetic      # or optogenetic,
+                        #                           # pharmacological, lesion
+                        #   label: hM4Di-mPFC
+                        #   agent: CNO
+                        #   dose: 3 mg/kg
+                        #   route: i.p.             # i.p., s.c., i.v., oral,
+                        #                           # intracranial
+                        #   time: 2026-03-14T09:35:00   # when it was given
+                        #
+                        # - type: optogenetic
+                        #   label: opto-mPFC
+                        #   wavelength_nm: 473
+                        #   power_mw: 10            # at the fibre tip
+                        #   protocol: 20 Hz, 5 ms pulses, 1 s trains, every 30 s
+                        #
+                        # NWBFile.pharmacology and .stimulus_notes are written
+                        # from these entries; don't also write them by hand.
+stimulus_notes:         # stimuli beyond the task's usual ones (not
+                        # manipulations: those go above)
 data_collection:        # anything about how data was collected that differs from the rig's usual
 quality: good           # good, usable, or bad
 notes:                  # what went wrong or is worth knowing later

@@ -169,7 +169,7 @@ keeps its number across them.
 **Several of one kind** (two photometry sites, two cameras): ingest tells
 them apart by name. A file whose name contains a procedure's `label`
 (`dHPC`, `mPFC`) or a rig camera's label (`top`, `side`) is matched to it,
-which is where each recording's brain region and indicator come from. If
+which is where each recording's brain region and sensor come from. If
 the names don't say, ingest asks you to rename them.
 
 ```
@@ -192,6 +192,42 @@ file.
 **Behaviour only:** just the video and logs (and a session file if there's
 something to note).
 Recorded habituation days count as days like any other.
+
+**Chemogenetics (DREADDs):** the virus is a procedure like any other, with
+`actuator: hM4Di` beside the construct in `item`. On the day, the session
+file carries which arm it was and what you gave:
+
+```yaml
+condition: CNO                  # one of the project's conditions
+manipulation:
+  - type: chemogenetic
+    label: hM4Di-mPFC           # the procedure the virus went in under
+    agent: CNO
+    dose: 3 mg/kg
+    route: i.p.
+    time: 2026-03-14T09:35:00   # 30 min before the session started
+```
+
+The vehicle day of the same mouse is the same, with `condition: vehicle`
+and `agent: saline`. Control animals (fluorophore only) need nothing extra:
+their procedures have no `actuator`.
+
+**Optogenetics:** the fibre is a procedure (`label: opto-mPFC`,
+`actuator: ChR2(H134R)`), and the session file says what was delivered:
+
+```yaml
+condition: stim
+manipulation:
+  - type: optogenetic
+    label: opto-mPFC
+    wavelength_nm: 473
+    power_mw: 10                # at the fibre tip
+    protocol: 20 Hz, 5 ms pulses, 1 s trains, every 30 s
+```
+
+If the stimulation TTL was recorded (an Open Ephys digital line, say), hand
+the recording in as usual: the line is already in it, and the rig file says
+which line it is. Don't rename a stimulation log to `…_sync`.
 
 **A surgery, without a session:** hand in the updated
 `sub-M{mouse}_procedures.yaml` (with the cohort and subject files) on its

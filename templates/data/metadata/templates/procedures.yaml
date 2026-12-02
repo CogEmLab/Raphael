@@ -2,13 +2,15 @@
 # list entry each, added as they happen; handed in with every session
 # (raw/{cohort}/sub-M{mouse}/). Before the first surgery the file is just: []
 #   NWBFile.surgery, NWBFile.virus (written from these entries)
-#   NWB electrode, optical fibre and imaging plane locations, and the
-#   imaging indicator, via `label`
+#   NWB electrode, optical fibre and imaging plane locations, the imaging
+#   indicator and the optogenetic stimulus site, via `label`
 #
-# `label` joins a procedure to the recordings that use it: a file named
-# ..._photometry-dHPC.doric takes its location and indicator from the
-# entry labelled dHPC; ..._ephys-probeA from probeA. With one recording of
-# a kind, use the modality as the label (ephys, ophys, photometry).
+# `label` joins a procedure to the recordings and manipulations that use it:
+# a file named ..._photometry-dHPC.doric takes its location and sensor from
+# the entry labelled dHPC; ..._ephys-probeA from probeA; a session file's
+# manipulation labelled hM4Di-mPFC from the entry of that name. With one
+# recording of a kind, use the modality as the label (ephys, ophys,
+# photometry).
 #
 # Coordinates in mm from bregma; DV from the brain surface unless
 # `reference` says otherwise. Targets as Allen CCF acronyms where possible.
@@ -26,7 +28,12 @@
                         #   AAV9-hSyn-jGCaMP8m, 1e13 vg/ml, 300 nl at 50 nl/min
                         #   Neuropixels 2.0, serial 18194
                         #   400 um fibre, NA 0.5, serial F12
-  indicator:            # for imaging/photometry: e.g. jGCaMP8m (NWB ImagingPlane.indicator)
+  sensor:               # what reads activity, for imaging/photometry:
+                        # e.g. jGCaMP8m, GRAB-DA (NWB ImagingPlane.indicator)
+  actuator:             # what drives it, for opto/chemogenetics:
+                        # e.g. ChR2(H134R), hM4Di, KORD
+                        # (NWB OptogeneticStimulusSite.description)
+                        # blank for control animals (fluorophore only)
   anaesthesia:          # e.g. isoflurane 1.5-2 %
   analgesia:            # e.g. meloxicam 5 mg/kg s.c.
   surgeon:              # username

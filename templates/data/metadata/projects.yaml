@@ -11,6 +11,10 @@
 #   description: >                  # NWBFile.experiment_description
 #     Neuropixels and photometry in freely moving mice in open field and VR.
 #   keywords: [hippocampus, place cells, Neuropixels]
+#   conditions: [CNO, vehicle]      # the arms of the design, if it has any.
+#                                   # A session file's `condition` must be one
+#                                   # of these; ingest refuses anything else.
+#                                   # Omit for projects with no arms.
 #   animal_licence: GZ 2025-0.123.456   # NWBFile.protocol: the approved licence number
 #   funding: [FWF P 12345]
 #   related_publications: []        # DOIs, e.g. doi:10.1101/2025.01.01.000000

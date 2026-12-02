@@ -42,9 +42,11 @@ worked example.
 - A session file names its `task`, `project`, `rig` and `experimenter`;
   those are looked up in `metadata/`.
 - A recording's label is looked up in the mouse's procedures:
-  `…_photometry-dHPC.doric` gets its brain location and indicator from the
+  `…_photometry-dHPC.doric` gets its brain location and sensor from the
   procedure labelled `dHPC`. With one recording of a kind, the label is the
-  modality (`ephys`, `ophys`, `photometry`).
+  modality (`ephys`, `ophys`, `photometry`). A session file's `manipulation`
+  uses the same labels: one labelled `hM4Di-mPFC` takes its target and
+  actuator from the procedure of that name.
 - Nothing is written twice: the mouse's sex is in its subject file only,
   the task's description in `metadata/sessions.yaml` only.
 

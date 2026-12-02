@@ -143,14 +143,22 @@ only, a task's description in `metadata/sessions.yaml` only.
 |---|---|---|---|
 | `cohort.yaml` | when the cohort starts | project, owner, start date, animal licence, purpose | NWB `protocol` (licence) |
 | `sub-M…_subject.yaml` | when the mouse joins | **ID, sex, date of birth, species**, strain, genotype, alias, owner, source | NWB `Subject`; BIDS `participants.tsv`; the bold fields are required by DANDI |
-| `sub-M…_procedures.yaml` | after each surgery | per procedure: date, type, `label`, target, coordinates (mm from bregma), angle, what went in (virus and titre, probe or fibre and serial), indicator, anaesthesia, surgeon, histology-verified target | NWB `surgery`, `virus`; electrode, fibre and imaging-plane locations; imaging indicator |
-| `sub-M…_ses-…_session.yaml` | on the day (optional in a hand-in) | start, task, experimenter, project, rig, weight, what each recording is, pharmacology, stimulus notes, quality, notes | NWB `session_start_time`, `session_description` (with the task's), `experimenter`, `pharmacology`, `stimulus_notes`, `notes`, `Subject.weight`; BIDS `sessions.tsv`. Start and task come from the folder name if blank, experimenter from the hand-in, project from the cohort file; `raw/` always gets one |
+| `sub-M…_procedures.yaml` | after each surgery | per procedure: date, type, `label`, target, coordinates (mm from bregma), angle, what went in (virus and titre, probe or fibre and serial), `sensor`, `actuator`, anaesthesia, surgeon, histology-verified target | NWB `surgery`, `virus`; electrode, fibre and imaging-plane locations; imaging indicator; optogenetic stimulus site |
+| `sub-M…_ses-…_session.yaml` | on the day (optional in a hand-in) | start, task, experimenter, project, rig, weight, what each recording is, `condition`, `manipulation`, stimulus notes, quality, notes | NWB `session_start_time`, `session_description` (with the task's), `experimenter`, `pharmacology`, `stimulus_notes`, `notes`, `Subject.weight`; BIDS `sessions.tsv`. Start and task come from the folder name if blank, experimenter from the hand-in, project from the cohort file; `raw/` always gets one |
 
-**`label` joins recordings to anatomy.** A file named
-`…_photometry-dHPC.doric` takes its brain location and indicator from the
+**`label` joins recordings and manipulations to anatomy.** A file named
+`…_photometry-dHPC.doric` takes its brain location and sensor from the
 procedure labelled `dHPC`; `…_ephys-probeA` its probe and target from
-`probeA`. With one recording of a kind, the label is the modality (`ephys`,
-`ophys`, `photometry`).
+`probeA`; a session's manipulation labelled `hM4Di-mPFC` its target and
+actuator from the procedure of that name. With one recording of a kind,
+the label is the modality (`ephys`, `ophys`, `photometry`).
+
+**`sensor` and `actuator` are the pair.** `sensor` is what reads activity
+(`jGCaMP8m`, `GRAB-DA`; NWB's `ImagingPlane.indicator`), `actuator` what
+drives it (`ChR2(H134R)`, `hM4Di`). Both are the molecule's name on its
+own, pulled out of the construct in `item` so they can be filtered on; a
+control animal given the fluorophore only has no `actuator`. The NWB field
+keeps its own name, `indicator`.
 
 **Recordings are locked; describing files stay editable.** Dates of birth
 get corrected, histology adds a verified target, a note is added later. So
@@ -247,6 +255,8 @@ so it can't disagree with the data. Its first line says when it was built.
 | `cohort`, `mouse`, `day`, `session` | `2026-03_dHPC`, `10432`, `4`, `OF1` | the session's folder |
 | `start` | `2026-03-14 10:05` | its session file |
 | `task`, `project`, `experimenter` | `OF`, `place-cells`, `jsmith` | its session file |
+| `sensor`, `actuator` | `jGCaMP8m`, `hM4Di` | the mouse's procedures up to that day (several: `dHPC:jGCaMP8m; mPFC:GRAB-DA`) |
+| `condition`, `manipulation` | `CNO`, `chemogenetic:CNO 3 mg/kg` | its session file |
 | `modalities` | `neuropixels video` | detection |
 | `raw_gb`, `ingested` | `86.4`, `2026-03-15` | file sizes (recordings are not read); ingest |
 | `status` | `processed`, `partly`, `to do`, `n/a` | which of the stages its modalities need have run |
@@ -448,6 +458,61 @@ They are written to `qc/…_sync.json` (numbers and pass or fail) and
   only if they pass. Other devices and `_beh.nwb` come next; these checks
   are their specification.
 
+## Stimulation and manipulations
+
+Optogenetics, chemogenetics and drugs are recorded in three places, each
+answering a different question. Nothing is written twice.
+
+| Question | Where | Example |
+|---|---|---|
+| What was put in the animal, and where? | the mouse's `procedures.yaml` | an injection labelled `hM4Di-mPFC`, `actuator: hM4Di`, target PL; a `fibre implant` labelled `opto-mPFC`, `actuator: ChR2(H134R)` |
+| What was done on the day? | the session file's `manipulation` | `type: chemogenetic`, `agent: CNO`, `dose: 3 mg/kg`, `route: i.p.`, `time: 09:35` |
+| Which arm of the design is this session? | the session file's `condition` | `CNO`, or `vehicle` |
+
+**`condition` is the field analyses group by**, so it is checked rather than
+free text: each project lists its arms in `metadata/projects.yaml`
+(`conditions: [CNO, vehicle]`) and ingest refuses a session whose condition
+isn't one of them, exactly as it refuses an unregistered task code. A
+project with no arms leaves both out.
+
+**`manipulation` entries join to procedures by `label`**, so the target,
+the coordinates and the actuator are written once, at the surgery, and the
+session file carries only what varied that day: the dose, the time, the
+power, the protocol. NWB's `pharmacology` and `stimulus_notes` are written
+from these entries rather than typed by hand, so they can't disagree with
+them.
+
+**Do not put the manipulation in the task code.** `OF` means the same
+arena and protocol for everyone (`metadata/sessions.yaml`); `OF1-CNO` would
+break that. The task is what the animal did, the condition what was done to
+it, and the catalogue gives you both as columns.
+
+**Between-animal and within-animal designs both fall out of this.** The
+catalogue's `actuator` column describes the animal (every session from an
+hM4Di mouse carries it, including its vehicle days, because it comes from
+the procedures up to that date), while `condition` describes the day. The
+two columns crossed are the design.
+
+### Stimulation in time
+
+A manipulation that happens *during* a session is also a stream on the
+shared clock: when each light pulse or train occurred. Where that record
+lives depends on the rig:
+
+- **Driven and logged by a device that is already recording** (the opto TTL
+  goes into an Open Ephys digital input, or the Doric console): there is no
+  extra file. Mark the line `kind: stimulation` in the rig's `ttl:` list so
+  it is read as stimulation, not as a clock.
+- **Driven by its own box with its own log** (a laser driver, an Arduino):
+  the log arrives in the hand-in as a file of its own and needs a name of
+  its own **(open)**.
+
+Either way a stimulation train **must not be filed as `_sync`**. The sync
+checks fit clocks: they test pulse counts against the protocol's expected
+count, intervals within ±5%, and widths. A 20 Hz burst train fails all
+three, and a failed check stops alignment for the session. Stimulation
+pulses are data to be aligned, not pulses to align by.
+
 ## Re-processing
 
 When a Raphael release changes outputs (a new middle version number, see
@@ -492,6 +557,9 @@ on the server would double the largest files (Neuropixels runs at about
   folder names) must be people's server logins, once the accounts exist.
 - **Cohort names:** renaming existing cohorts (`May_2024` →
   `2024-05_…`) when they are ingested.
+- **Stimulation logs:** whether either lab drives optogenetics from a box
+  that writes its own log (rather than a TTL line into a recording device),
+  and so whether a session needs a file suffix of its own for it (`_opto`).
 - **Video:** how long raw video is kept once pose estimation has run.
 - **Sync:** each rig's TTL scheme (which device sends pulses, their rate
   and width, expected counts per protocol) and the thresholds above.
