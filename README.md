@@ -78,7 +78,7 @@ project. To move something into Raphael, open a pull request with its tests.
 | [Machine learning](docs/ml.md) · [notebook](examples/ml_encoding_decoding.ipynb) · [Unified CEBRA notebook](examples/ml_unified_cebra.ipynb) | encoding and decoding models, how they're scored |
 | [Toy data](docs/toy.md) · [dataset notebook](examples/toy_dataset.ipynb) | simulated raw and processed sessions for testing and teaching; a ready three-day dataset |
 | [Figure style](docs/style.md) · [Plots](docs/plots.md) | the default look for figures; standard plots and a gallery |
-| [Data on Leonardo](docs/data_server.md) | the labs' data server: raw and processed layout, NWB, who can change what (proposal) |
+| [Data on Leonardo](docs/data_server.md) · [slides](https://claude.ai/artifact/WHTmZU1Cfzk8wsdk5tFskU) | the labs' data server: raw and processed layout, NWB, who can change what (proposal). The slides are private: ask [@HDClark94](https://github.com/HDClark94) for access |
 | [Running jobs](docs/cluster.md) · [MSC cluster](docs/msc_cluster.md) | job bundles, the MedUni Wien cluster |
 | [Continuous integration](docs/ci.md) | what CI checks, linking a project |
 | [Releases, DOIs and publications](docs/releases.md) | versions, releasing, Zenodo DOIs, citing in papers |

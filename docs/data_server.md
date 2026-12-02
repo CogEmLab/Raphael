@@ -5,6 +5,16 @@ change what. **This is a proposal**: the layout follows what Raphael already
 reads and writes, but the server's paths, accounts and backup are not set up
 yet. Points still to decide are marked **(open)** and listed at the end.
 
+**Slides:** [Data management and ninja turtles][deck] walks through this
+document for a lab audience — why one layout, the tree and its names, the
+describing files, the hand-in, ingest, the catalogue, and a worked run from
+first setup to analysis. It is a Claude artifact, not a file in this
+repository, and it is **private**: having access to this repository is not
+enough to open it. Ask Harry Clark ([@HDClark94](https://github.com/HDClark94))
+to share it with you.
+
+[deck]: https://claude.ai/artifact/WHTmZU1Cfzk8wsdk5tFskU
+
 ## Principles
 
 1. **Raw data is written once and never changed.** After a recording is
