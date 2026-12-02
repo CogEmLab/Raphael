@@ -37,7 +37,7 @@ then guides you one step at a time. You run every command yourself; it
 reads what comes back and tells you what it means and what to do next.
 [claude_guide.md](claude_guide.md) says how it should help.
 
-## What Raphael recognises
+## What recordings Raphael recognises
 
 | on disk | modality | default pipeline (job stages) | details |
 |---|---|---|---|
